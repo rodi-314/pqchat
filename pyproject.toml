@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqchat"
+version = "0.1.0"
+description = "Decentralized post-quantum-encrypted LAN CLI chat."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "pqcrypto",
+    "cryptography",
+    "zeroconf",
+    "prompt_toolkit",
+]
+
+[project.scripts]
+pqchat = "pqchat.cli:main"
+
+[tool.setuptools]
+packages = ["pqchat"]

@@ -1,0 +1,4 @@
+pqcrypto>=0.4.0
+cryptography>=42
+zeroconf>=0.130
+prompt_toolkit>=3.0
