@@ -119,9 +119,9 @@ pqchat suites                     # list all KEM/SIG/AEAD options
 
 ```
 /help            show commands              /send <path>   send a file to the room
-/peers           list connected peers       /nick <name>   change nickname
-/id              show your fingerprint       /verify <fpr>  mark a peer verified
-/quit            leave and exit
+/clear           clear the chat view        /nick <name>   change nickname
+/peers           list connected peers       /verify <fpr>  mark a peer verified
+/id              show your fingerprint       /quit          leave and exit
 ```
 
 ## Where things are stored

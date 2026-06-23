@@ -12,6 +12,7 @@ Both consume `node.next_event()` to render and call `node.send_text` /
 `node.send_file` for input. Lines beginning with ``/`` are slash commands:
 
     /help                 show commands
+    /clear                clear the chat view
     /peers                list connected peers + verification status
     /id                   show your own fingerprint
     /verify <fpr|nick>    mark a peer fingerprint as verified
@@ -38,6 +39,7 @@ if TYPE_CHECKING:  # avoid an import cycle; Node is only needed for typing
 HELP_TEXT = (
     "commands:\n"
     "  /help                 show this help\n"
+    "  /clear                clear the chat view\n"
     "  /peers                list connected peers + verification status\n"
     "  /id                   show your own fingerprint\n"
     "  /verify <fpr|nick>    mark a peer fingerprint as verified\n"
@@ -100,6 +102,9 @@ class ChatUI:
         """Render a single event (called from the event-pump task)."""
         raise NotImplementedError
 
+    def clear_screen(self) -> None:
+        """Clear the visible chat history. Overridden by each front-end."""
+
     # --- shared helpers -----------------------------------------------------
 
     def banner(self) -> str:
@@ -153,6 +158,10 @@ class ChatUI:
 
         if cmd == "help":
             self.on_event(ChatEvent(EventKind.SYSTEM, text=HELP_TEXT))
+            return True
+
+        if cmd in ("clear", "cls"):
+            self.clear_screen()
             return True
 
         if cmd == "id":
@@ -297,6 +306,12 @@ class SimpleUI(ChatUI):
     def on_event(self, event: ChatEvent) -> None:
         print(render_event(event), flush=True)
 
+    def clear_screen(self) -> None:
+        # ANSI: clear scrollback (3J) + screen (2J), then home the cursor (H).
+        sys.stdout.write("\x1b[3J\x1b[2J\x1b[H")
+        sys.stdout.flush()
+        print("— chat cleared; watching for new messages —", flush=True)
+
 
 class TuiUI(ChatUI):
     """prompt_toolkit split-screen UI with a headless fallback to SimpleUI."""
@@ -406,6 +421,17 @@ class TuiUI(ChatUI):
         # Bound history growth.
         if len(self._history) > 2000:
             del self._history[:1000]
+        app = self._app
+        if app is not None:
+            try:
+                app.invalidate()
+            except Exception:
+                pass
+
+    def clear_screen(self) -> None:
+        # Empty the scrollback pane; new messages render against a clean view.
+        self._history.clear()
+        self._history.append("— chat cleared; watching for new messages —")
         app = self._app
         if app is not None:
             try:
